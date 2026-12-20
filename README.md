@@ -1,16 +1,68 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Quickeee – Shopping Store
 
-Currently, two official plugins are available:
+A modern and responsive e-commerce shopping experience built as part of the Quickeee Software Development Intern assignment.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Live Demo
+https://quickeee-store-pi.vercel.app
 
-## React Compiler
+## GitHub Repository
+https://github.com/shaikhimran93/quickeee-store
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+- Product listing with 12+ products
+- Product search and brand filtering
+- Price and discount sorting
+- Add to Bag with size selection
+- Shopping bag with quantity controls
+- Coupon application and discount calculation
+- Delivery fee and price breakdown
+- Checkout with UPI, Card, Net Banking and COD options
+- Order success confirmation
+- Persistent shopping bag using LocalStorage
+- Responsive user interface
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech Stack
+
+- React.js
+- JavaScript
+- HTML5
+- CSS3
+- Vite
+- LocalStorage
+- Vercel
+
+## Run Locally
+
+1. Clone the repository:
+
+   git clone https://github.com/shaikhimran93/quickeee-store.git
+
+2. Open the project folder:
+
+   cd quickeee-store
+
+3. Install dependencies:
+
+   npm install
+
+4. Start the development server:
+
+   npm run dev
+
+5. Build for production:
+
+   npm run build
+
+## Payment Disclaimer
+
+This project uses a simulated checkout flow. No real payments are processed and no actual card details should be entered.
+
+## Developer
+
+**Shaikh Imran**
+
+Software Engineer | Java Full Stack Developer
+
+Made with ❤️ by Shaikh Imran
