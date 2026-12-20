@@ -1,7 +1,11 @@
 
 import './Bag.css'
 
-function Bag({ bag, setBag, onBack, onCheckout }) {
+function Bag({
+  bag, setBag, onBack, onCheckout,
+  onCoupons, coupon, setCoupon,
+  subtotal, mrp, couponDiscount, delivery, total
+}) {
   const updateQuantity = (id, size, change) => {
     const updated = bag
       .map(item =>
@@ -12,32 +16,21 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
       .filter(item => item.quantity > 0)
 
     setBag(updated)
-    localStorage.setItem('quickeeeBag', JSON.stringify(updated))
   }
 
   const removeItem = (id, size) => {
-    const updated = bag.filter(
-      item => !(item.id === id && item.size === size)
-    )
-    setBag(updated)
-    localStorage.setItem('quickeeeBag', JSON.stringify(updated))
+    setBag(bag.filter(item => !(item.id === id && item.size === size)))
   }
 
-  const total = bag.reduce(
-    (sum, item) => sum + item.price * item.quantity, 0
-  )
-
-  const mrpTotal = bag.reduce(
-    (sum, item) => sum + item.mrp * item.quantity, 0
-  )
-
-  const delivery = total >= 999 ? 0 : 49
   const itemCount = bag.reduce((sum, item) => sum + item.quantity, 0)
+  const mrpTotal = mrp ?? bag.reduce((sum, item) => sum + item.mrp * item.quantity, 0)
+  const itemSubtotal = subtotal ?? bag.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const finalDelivery = delivery ?? (itemSubtotal >= 999 ? 0 : 49)
+  const finalTotal = total ?? itemSubtotal + finalDelivery
 
   return (
     <div className="bag-page">
       <div className="bag-container">
-
         <button className="back-button" onClick={onBack}>
           ← Continue Shopping
         </button>
@@ -61,7 +54,6 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
           </div>
         ) : (
           <div className="bag-layout">
-
             <section className="bag-items-section">
               <div className="section-heading">
                 <h2>Your Products</h2>
@@ -70,13 +62,8 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
 
               <div className="bag-items">
                 {bag.map(item => (
-                  <article
-                    className="bag-item"
-                    key={`${item.id}-${item.size}`}
-                  >
-                    <div className="bag-shoe">
-                      <span>👟</span>
-                    </div>
+                  <article className="bag-item" key={`${item.id}-${item.size}`}>
+                    <div className="bag-shoe"><span>👟</span></div>
 
                     <div className="bag-details">
                       <div className="bag-product-top">
@@ -84,11 +71,8 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
                           <p className="bag-brand">{item.brand}</p>
                           <h3>{item.name}</h3>
                         </div>
-
-                        <button
-                          className="remove-button"
-                          onClick={() => removeItem(item.id, item.size)}
-                        >
+                        <button className="remove-button"
+                          onClick={() => removeItem(item.id, item.size)}>
                           Remove
                         </button>
                       </div>
@@ -109,19 +93,9 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
                         <div className="quantity-area">
                           <span>Quantity</span>
                           <div className="quantity-controls">
-                            <button
-                              onClick={() => updateQuantity(item.id, item.size, -1)}
-                              aria-label="Decrease quantity"
-                            >
-                              −
-                            </button>
+                            <button onClick={() => updateQuantity(item.id, item.size, -1)}>−</button>
                             <strong>{item.quantity}</strong>
-                            <button
-                              onClick={() => updateQuantity(item.id, item.size, 1)}
-                              aria-label="Increase quantity"
-                            >
-                              +
-                            </button>
+                            <button onClick={() => updateQuantity(item.id, item.size, 1)}>+</button>
                           </div>
                         </div>
                       </div>
@@ -141,17 +115,38 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
 
               <div className="summary-row discount-row">
                 <span>Discount on MRP</span>
-                <span>-₹{(mrpTotal - total).toLocaleString('en-IN')}</span>
+                <span>-₹{(mrpTotal - itemSubtotal).toLocaleString('en-IN')}</span>
               </div>
 
               <div className="summary-row">
-                <span>Delivery Fee</span>
-                <span>{delivery === 0 ? 'FREE' : '₹49'}</span>
+                <span>Subtotal</span>
+                <span>₹{itemSubtotal.toLocaleString('en-IN')}</span>
               </div>
 
-              {total < 999 && (
+              {coupon ? (
+                <>
+                  <div className="summary-row discount-row">
+                    <span>Coupon ({coupon.code})</span>
+                    <span>-₹{(couponDiscount || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <button className="remove-button" onClick={() => setCoupon(null)}>
+                    Remove Coupon
+                  </button>
+                </>
+              ) : (
+                <button className="back-button" onClick={onCoupons}>
+                  Apply Coupon →
+                </button>
+              )}
+
+              <div className="summary-row">
+                <span>Delivery Fee</span>
+                <span>{finalDelivery === 0 ? 'FREE' : `₹${finalDelivery}`}</span>
+              </div>
+
+              {itemSubtotal < 999 && (
                 <div className="free-delivery-note">
-                  Add ₹{(999 - total).toLocaleString('en-IN')} more for free delivery.
+                  Add ₹{(999 - itemSubtotal).toLocaleString('en-IN')} more for free delivery.
                 </div>
               )}
 
@@ -159,7 +154,7 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
 
               <div className="summary-total">
                 <span>Total Amount</span>
-                <strong>₹{(total + delivery).toLocaleString('en-IN')}</strong>
+                <strong>₹{finalTotal.toLocaleString('en-IN')}</strong>
               </div>
 
               <button className="checkout-button" onClick={onCheckout}>
@@ -171,12 +166,11 @@ function Bag({ bag, setBag, onBack, onCheckout }) {
                 <p>Safe and secure checkout</p>
               </div>
             </aside>
-
           </div>
         )}
       </div>
 
-      <footer>MADE BY ME SHAIKH IMRAN</footer>
+      <footer>Made with ❤️ by Shaikh Imran</footer>
     </div>
   )
 }
